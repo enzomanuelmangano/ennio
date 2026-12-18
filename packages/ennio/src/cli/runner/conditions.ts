@@ -26,7 +26,7 @@ function stripExpressionWrapper(s: string): string {
  * should not run the guarded command).
  */
 export async function evaluateCondition(ctx: RunContext, cond: MaestroCondition): Promise<boolean> {
-  // Every key resolves `${VAR}` / `${output.x}` first, as Maestro does and as
+  // Each condition resolves `${VAR}` / `${output.x}` first, as Maestro does and as
   // the commands themselves (assertVisible, extendedWaitUntil, tapOn) already
   // do. Without it `when: { visible: "${LABEL}" }` or `repeat.while.notVisible`
   // compared the screen against the literal text "${LABEL}".
