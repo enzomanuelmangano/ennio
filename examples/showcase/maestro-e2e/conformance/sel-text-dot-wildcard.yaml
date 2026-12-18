@@ -1,0 +1,10 @@
+# matrix row: selector.text.dot-wildcard (status pass)
+# A dot between two characters stands for any one character, and the pattern
+# covers the whole label: "T.ggles" is the label "Toggles", "T.ggle" is not.
+appId: com.ennio.example
+name: 'conformance — text dot wildcard (whole label)'
+---
+- runFlow:
+    file: _prelude.yaml
+- assertVisible: 'T.ggles'
+- assertNotVisible: 'T.ggle'

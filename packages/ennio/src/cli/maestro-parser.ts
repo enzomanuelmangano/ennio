@@ -425,9 +425,12 @@ export function isRegexText(text: string): boolean {
  * for a curly apostrophe, a no-break space or any glyph that is awkward to type
  * in YAML. Maestro matches every text selector as a regex, so these flows pass
  * there; without this case the sniff took them as literal text and they never
- * matched. A sentence-final period ("Saved.") stays literal. Safe to widen: the
- * native finder still tries the literal text first and only falls back to the
- * regex when it misses, so "v1.2" or "e.g." keep matching their exact text.
+ * matched. A sentence-final period ("Saved.") stays literal.
+ *
+ * Most such text is still meant literally ("v1.2", "hello@a.com"), so both
+ * finders rank a label that literally equals the selector above a regex match,
+ * and a pattern whose only metacharacter is `.` has to cover the whole label:
+ * "1.5" does not match "Total 1250".
  */
 function hasInnerDotWildcard(text: string): boolean {
   return /\S\.\S/.test(text);
