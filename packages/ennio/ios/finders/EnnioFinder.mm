@@ -176,6 +176,18 @@ static BOOL strContainsCI(NSString *haystack, NSString *needle) {
 // silently diverge from the CLI's. Set once at the find entry (single-threaded,
 // main-thread finder), read by the matchers below.
 static BOOL g_textSelectorIsRegex = NO;
+// The pattern's only metacharacter is `.` ("Don.t allow", "v1.2", "a@b.com").
+// That is usually literal text, so its wildcard reading must cover the whole
+// label, as in Maestro: "1.5" must not match inside "Total 1250".
+static BOOL g_textSelectorWholeOnly = NO;
+
+static void setTextSelectorMode(NSString *text, BOOL regex) {
+    g_textSelectorIsRegex = regex;
+    NSCharacterSet *meta =
+        [NSCharacterSet characterSetWithCharactersInString:@"[]{}()|\\^$+?*"];
+    g_textSelectorWholeOnly = regex && text.length &&
+        [text rangeOfCharacterFromSet:meta].location == NSNotFound;
+}
 
 // Maestro relative selector (below / above / leftOf / rightOf) for the
 // current text find: the anchor's window rect, set by the handler from the
@@ -232,6 +244,20 @@ static NSRegularExpression *_Nullable cachedSelectorRegex(NSString *pattern) {
     return re;
 }
 
+// YES when the pattern covers the whole label, not just a part of it.
+static BOOL regexMatchesWholeCI(NSString *haystack, NSString *pattern) {
+    if (!haystack.length || !pattern.length) return NO;
+    // The wrapped pattern is kept between calls: this runs for every label.
+    static NSString *lastPattern, *lastWrapped;
+    if (![lastPattern isEqualToString:pattern]) {
+        lastPattern = [pattern copy];
+        lastWrapped = [NSString stringWithFormat:@"\\A(?:%@)\\z", pattern];
+    }
+    NSRegularExpression *re = cachedSelectorRegex(lastWrapped);
+    if (!re) return NO;
+    return [re firstMatchInString:haystack options:0 range:NSMakeRange(0, haystack.length)] != nil;
+}
+
 static BOOL regexMatchCI(NSString *haystack, NSString *pattern) {
     if (!haystack.length || !pattern.length) return NO;
     NSRegularExpression *re = cachedSelectorRegex(pattern);
@@ -248,14 +274,17 @@ static BOOL regexMatchCI(NSString *haystack, NSString *pattern) {
 static BOOL strContainsOrRegex(NSString *haystack, NSString *needle) {
     if (!haystack.length || !needle.length) return NO;
     if (strContainsCI(haystack, needle)) return YES;
-    if (g_textSelectorIsRegex) return regexMatchCI(haystack, needle);
+    if (g_textSelectorIsRegex) {
+        return g_textSelectorWholeOnly ? regexMatchesWholeCI(haystack, needle)
+                                        : regexMatchCI(haystack, needle);
+    }
     return NO;
 }
 
 static BOOL strEqualsOrRegex(NSString *a, NSString *b) {
     if (!a || !b) return NO;
     if ([a caseInsensitiveCompare:b] == NSOrderedSame) return YES;
-    if (g_textSelectorIsRegex) return regexMatchCI(a, b);
+    if (g_textSelectorIsRegex) return regexMatchesWholeCI(a, b);
     return NO;
 }
 
@@ -273,37 +302,34 @@ static NSString *primarySegment(NSString *s) {
     return [s substringToIndex:r.location];
 }
 
+// 3 = the label is literally the selector, 2 = the regex covers the whole
+// label, 1 = the selector is only part of the label, 0 = no match. Literal
+// first: with tapOn "hello@a.com", the row "hello@a.com" must beat the
+// smaller icon labelled "Remove hello@a.com".
+static int stringMatchRank(NSString *s, NSString *text) {
+    if (!s.length) return 0;
+    if ([s caseInsensitiveCompare:text] == NSOrderedSame) return 3;
+    if (strEqualsOrRegex(s, text)) return 2;
+    return strContainsOrRegex(s, text) ? 1 : 0;
+}
+
 static int viewTextMatchRank(UIView *v, NSString *text) {
     NSString *aLabel = v.accessibilityLabel;
     NSString *aValue = v.accessibilityValue;
-    if (strEqualsOrRegex(aLabel, text)) return 2;
-    if (strEqualsOrRegex(aValue, text)) return 2;
-    if (strEqualsOrRegex(primarySegment(aLabel), text)) return 2;
-    if (strEqualsOrRegex(primarySegment(aValue), text)) return 2;
+    int rank = MAX(stringMatchRank(aLabel, text), stringMatchRank(aValue, text));
+    if (rank == 3) return rank;
+    rank = MAX(rank, stringMatchRank(primarySegment(aLabel), text));
+    rank = MAX(rank, stringMatchRank(primarySegment(aValue), text));
+    if (rank == 3) return rank;
     if ([v isKindOfClass:UILabel.class]) {
-        UILabel *lbl = (UILabel *)v;
-        if (strEqualsOrRegex(lbl.text, text)) return 2;
+        rank = MAX(rank, stringMatchRank(((UILabel *)v).text, text));
     }
     if ([v isKindOfClass:UIButton.class]) {
-        UIButton *btn = (UIButton *)v;
-        NSString *title = [btn titleForState:UIControlStateNormal];
-        if (strEqualsOrRegex(title, text)) return 2;
+        NSString *title = [(UIButton *)v titleForState:UIControlStateNormal];
+        rank = MAX(rank, stringMatchRank(title, text));
     }
-    NSString *anyText = readAnyText(v);
-    if (strEqualsOrRegex(anyText, text)) return 2;
-    if (strContainsOrRegex(aLabel, text)) return 1;
-    if (strContainsOrRegex(aValue, text)) return 1;
-    if ([v isKindOfClass:UILabel.class]) {
-        UILabel *lbl = (UILabel *)v;
-        if (strContainsOrRegex(lbl.text, text)) return 1;
-    }
-    if ([v isKindOfClass:UIButton.class]) {
-        UIButton *btn = (UIButton *)v;
-        NSString *title = [btn titleForState:UIControlStateNormal];
-        if (strContainsOrRegex(title, text)) return 1;
-    }
-    if (strContainsOrRegex(anyText, text)) return 1;
-    return 0;
+    if (rank == 3) return rank;
+    return MAX(rank, stringMatchRank(readAnyText(v), text));
 }
 
 static BOOL viewMatchesText(UIView *v, NSString *text) {
@@ -580,29 +606,27 @@ static UIView *_Nullable walkByTextEx(UIView *root, NSString *text, BOOL relaxed
         }
         return best ? promoteToInteractiveAncestor(best) : nil;
     }
-    NSMutableArray<UIView *> *exactOnscreenInteractive = [NSMutableArray new];
-    NSMutableArray<UIView *> *exactOnscreen = [NSMutableArray new];
-    NSMutableArray<UIView *> *anyOnscreenInteractive = [NSMutableArray new];
-    NSMutableArray<UIView *> *anyOnscreen = [NSMutableArray new];
+    // Best rank first (literal, whole-label regex); within a rank, controls
+    // before plain views. Partial matches come last, ranks no longer apart.
+    NSMutableArray<UIView *> *tiers[6];
+    for (int i = 0; i < 6; i++) tiers[i] = [NSMutableArray new];
     for (UIView *v in matches) {
-        BOOL onscreen = viewIsLikelyOnScreen(v);
+        if (!viewIsLikelyOnScreen(v)) continue;
+        if (!finderVCInTopmost(finderHostingVC(v), topmost)) continue;
         BOOL inter = isInteractive(v);
-        BOOL inTop = finderVCInTopmost(finderHostingVC(v), topmost);
-        if (!inTop) continue;
         int rank = viewTextMatchRank(v, text);
-        if (rank == 2 && onscreen && inter) [exactOnscreenInteractive addObject:v];
-        if (rank == 2 && onscreen) [exactOnscreen addObject:v];
-        if (onscreen && inter) [anyOnscreenInteractive addObject:v];
-        if (onscreen) [anyOnscreen addObject:v];
+        if (rank >= 2) {
+            int base = rank == 3 ? 0 : 2;
+            if (inter) [tiers[base] addObject:v];
+            [tiers[base + 1] addObject:v];
+        }
+        if (inter) [tiers[4] addObject:v];
+        [tiers[5] addObject:v];
     }
-    UIView *r = bestFrom(exactOnscreenInteractive);
-    if (r) return promoteToInteractiveAncestor(r);
-    r = bestFrom(exactOnscreen);
-    if (r) return promoteToInteractiveAncestor(r);
-    r = bestFrom(anyOnscreenInteractive);
-    if (r) return promoteToInteractiveAncestor(r);
-    r = bestFrom(anyOnscreen);
-    if (r) return promoteToInteractiveAncestor(r);
+    for (int i = 0; i < 6; i++) {
+        UIView *r = bestFrom(tiers[i]);
+        if (r) return promoteToInteractiveAncestor(r);
+    }
     return matches.firstObject;
 }
 
@@ -1026,7 +1050,7 @@ static BOOL synthAxRectForCrossProcess(NSString *text, EnnioRect *out) {
 }
 
 + (EnnioRect)findAxRectByText:(NSString *)text found:(BOOL *)found regex:(BOOL)regex {
-    g_textSelectorIsRegex = regex;
+    setTextSelectorMode(text, regex);
     EnnioRect zero = {0, 0, 0, 0};
     if (found) *found = NO;
     if (text.length == 0) return zero;
@@ -1124,7 +1148,7 @@ static BOOL synthAxRectForCrossProcess(NSString *text, EnnioRect *out) {
 
 + (UIView *)findViewByText:(NSString *)text relaxed:(BOOL)relaxed regex:(BOOL)regex {
     // Set the selector mode for the matchers, from the CLI's authoritative flag.
-    g_textSelectorIsRegex = regex;
+    setTextSelectorMode(text, regex);
     if (text.length == 0) return nil;
     UIWindow *keyWin = [EnnioBootstrap keyWindow];
     UIView *match = walkByTextEx(keyWin, text, relaxed);

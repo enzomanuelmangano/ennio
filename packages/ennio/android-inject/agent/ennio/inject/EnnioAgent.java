@@ -577,6 +577,10 @@ public final class EnnioAgent {
         } else {
             pat = null;
         }
+        // A pattern whose only metacharacter is `.` ("Don.t allow", "v1.2") is
+        // usually literal text, so its wildcard reading must cover the whole
+        // label: "1.5" must not match inside "Total 1250".
+        final boolean wholeOnly = !text.matches("(?s).*[\\[\\]{}()|\\\\^$+?*].*");
         return runOnUi(() -> {
             // Case-INSENSITIVE match: Android applies CSS textTransform
             // (uppercase) to the View's text — getText() returns "ORDERS"
@@ -622,7 +626,8 @@ public final class EnnioAgent {
                     matchScore = 4;
                 } else if (lt.contains(needle)) {
                     matchScore = 1;
-                } else if (pat != null && pat.matcher(t).find()) {
+                } else if (pat != null
+                        && (wholeOnly ? pat.matcher(t).matches() : pat.matcher(t).find())) {
                     matchScore = 1;
                 } else {
                     matchScore = -1;

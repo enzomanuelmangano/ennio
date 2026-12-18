@@ -411,7 +411,29 @@ export function normalizeSelector(selector: MaestroSelector | string): MaestroSe
  * auto-regex keep working. Removed once `resilient` is retired.
  */
 export function isRegexText(text: string): boolean {
-  return text.startsWith('.*') || text.endsWith('.*') || /[[\]{}()|\\^$+?]/.test(text);
+  return (
+    text.startsWith('.*') ||
+    text.endsWith('.*') ||
+    /[[\]{}()|\\^$+?]/.test(text) ||
+    hasInnerDotWildcard(text)
+  );
+}
+
+/**
+ * A `.` with a non-space character on both sides ("Don.t allow", "Wi.Fi",
+ * "Item.*count") is how Maestro flows write "any one character": it stands in
+ * for a curly apostrophe, a no-break space or any glyph that is awkward to type
+ * in YAML. Maestro matches every text selector as a regex, so these flows pass
+ * there; without this case the sniff took them as literal text and they never
+ * matched. A sentence-final period ("Saved.") stays literal.
+ *
+ * Most such text is still meant literally ("v1.2", "hello@a.com"), so both
+ * finders rank a label that literally equals the selector above a regex match,
+ * and a pattern whose only metacharacter is `.` has to cover the whole label:
+ * "1.5" does not match "Total 1250".
+ */
+function hasInnerDotWildcard(text: string): boolean {
+  return /\S\.\S/.test(text);
 }
 
 export type TextMatchMode = 'literal' | 'regex';
