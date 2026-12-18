@@ -80,7 +80,10 @@ Touches go through an in-house host helper (`enniohid`) that posts
 Indigo HID events via CoreSimulator / SimulatorKit, which
 synthesizes `IOHIDEvent`s at the CoreSimulator level. Same touch
 pipeline as a physical finger — UIKit gesture recognizers, React
-Native's responder system, and RNGH all see a real touch.
+Native's responder system, and RNGH all see a real touch. On
+CoreSimulator 1155.4 and later (Xcode 27), where the simulator drops
+legacy Indigo input, the helper talks to the guest's `dtuhidd` digitizer
+service over XPC instead; it picks the transport by itself.
 
 ## Supported Maestro commands
 
