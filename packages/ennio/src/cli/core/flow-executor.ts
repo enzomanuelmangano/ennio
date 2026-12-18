@@ -213,7 +213,7 @@ export class FlowExecutor {
     if (flow.onFlowStart) {
       for (const rawHookCmd of flow.onFlowStart) {
         const hookCmd = normalizeBareString(rawHookCmd);
-        await this.registry.dispatch(hookCmd, buildDctx(undefined));
+        await buildDctx(undefined).dispatch(hookCmd);
       }
     }
 
@@ -418,7 +418,7 @@ export class FlowExecutor {
     for (const rawHookCmd of flow.onFlowComplete) {
       const hookCmd = normalizeBareString(rawHookCmd);
       try {
-        await this.registry.dispatch(hookCmd, buildDctx(undefined));
+        await buildDctx(undefined).dispatch(hookCmd);
       } catch (e) {
         this.reporter.warn?.(
           `onFlowComplete: ${describeCommand(hookCmd)} failed: ${e instanceof Error ? e.message : String(e)}`,

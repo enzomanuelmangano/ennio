@@ -1,6 +1,6 @@
 // Dispatch for commands that run INSIDE another command: `repeat.commands`,
-// `retry.commands`, `runFlow.commands`, a `runFlow: file:` subflow, an
-// `onFlowComplete` hook's children.
+// `retry.commands`, `runFlow.commands`, a `runFlow: file:` subflow, the
+// `onFlowStart` / `onFlowComplete` hooks.
 //
 // The top-level step loop (flow-executor) splits each command's per-command
 // modifiers off with extractModifiers and honours them there. Nested commands
