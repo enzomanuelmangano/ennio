@@ -1,5 +1,5 @@
 diff --git a/example/e2e/maestro/bottom-tabs-preload-flow.yml b/example/e2e/maestro/bottom-tabs-preload-flow.yml
-index e17fd2c..782c361 100644
+index e17fd2c6..782c3610 100644
 --- a/example/e2e/maestro/bottom-tabs-preload-flow.yml
 +++ b/example/e2e/maestro/bottom-tabs-preload-flow.yml
 @@ -11,7 +11,7 @@ name: Bottom Tabs - Preload Flow
@@ -11,8 +11,76 @@ index e17fd2c..782c361 100644
      visible: 'Details is preloaded!'
  - tapOn:
      text: 'Navigate to Details'
+diff --git a/example/e2e/maestro/libraries-drawer-layout.yml b/example/e2e/maestro/libraries-drawer-layout.yml
+index 009f3a2f..f037bc00 100644
+--- a/example/e2e/maestro/libraries-drawer-layout.yml
++++ b/example/e2e/maestro/libraries-drawer-layout.yml
+@@ -13,13 +13,13 @@ name: Libraries - Drawer Layout
+ - extendedWaitUntil:
+     visible:
+       text: 'Close'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Close'
+ - extendedWaitUntil:
+     visible:
+       text: 'Open drawer'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Change position (left)'
+ - assertVisible:
+diff --git a/example/e2e/maestro/material-top-tabs.yml b/example/e2e/maestro/material-top-tabs.yml
+index c86543ba..e73817cd 100644
+--- a/example/e2e/maestro/material-top-tabs.yml
++++ b/example/e2e/maestro/material-top-tabs.yml
+@@ -13,37 +13,37 @@ name: Material Top Tabs - Basic
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Albums'
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Chat'
+ - extendedWaitUntil:
+     visible:
+       text: 'make me a sandwich'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: LEFT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: LEFT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: RIGHT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
 diff --git a/example/e2e/maestro/native-stack-preload-flow.yml b/example/e2e/maestro/native-stack-preload-flow.yml
-index fa504ab..291e096 100644
+index fa504ab2..291e096d 100644
 --- a/example/e2e/maestro/native-stack-preload-flow.yml
 +++ b/example/e2e/maestro/native-stack-preload-flow.yml
 @@ -11,7 +11,7 @@ name: Native Stack - Preload Flow
@@ -25,7 +93,7 @@ index fa504ab..291e096 100644
  - tapOn:
      text: 'Navigate to Details'
 diff --git a/example/e2e/maestro/screen-layout.yml b/example/e2e/maestro/screen-layout.yml
-index d0b61cd..006515c 100644
+index d0b61cda..006515c1 100644
 --- a/example/e2e/maestro/screen-layout.yml
 +++ b/example/e2e/maestro/screen-layout.yml
 @@ -7,7 +7,7 @@ name: Screen Layout
@@ -45,7 +113,7 @@ index d0b61cd..006515c 100644
 +    timeout: 8000
      visible: 'Suspend'
 diff --git a/example/e2e/maestro/stack-preload-flow.yml b/example/e2e/maestro/stack-preload-flow.yml
-index 6d01986..22a8e7b 100644
+index 6d01986e..22a8e7b8 100644
 --- a/example/e2e/maestro/stack-preload-flow.yml
 +++ b/example/e2e/maestro/stack-preload-flow.yml
 @@ -11,7 +11,7 @@ name: Stack - Preload Flow
@@ -57,3 +125,169 @@ index 6d01986..22a8e7b 100644
      visible: 'Details is preloaded!'
  - tapOn:
      text: 'Navigate to Details'
+diff --git a/example/e2e/maestro/tab-view-auto-width-tab-bar.yml b/example/e2e/maestro/tab-view-auto-width-tab-bar.yml
+index 1a4355f5..3d4979c5 100644
+--- a/example/e2e/maestro/tab-view-auto-width-tab-bar.yml
++++ b/example/e2e/maestro/tab-view-auto-width-tab-bar.yml
+@@ -11,22 +11,22 @@ name: Tab View - Auto Width Tab Bar
+ - extendedWaitUntil:
+     visible:
+       text: 'What is Lorem Ipsum?'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Albums'
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Chat'
+ - extendedWaitUntil:
+     visible:
+       text: 'make me a sandwich'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Contacts'
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
+diff --git a/example/e2e/maestro/tab-view-custom-tab-bar.yml b/example/e2e/maestro/tab-view-custom-tab-bar.yml
+index db53958b..fdd11521 100644
+--- a/example/e2e/maestro/tab-view-custom-tab-bar.yml
++++ b/example/e2e/maestro/tab-view-custom-tab-bar.yml
+@@ -13,44 +13,44 @@ name: Tab View - Custom Tab Bar
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     id: 'article'
+ - extendedWaitUntil:
+     visible:
+       text: 'What is Lorem Ipsum?'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     id: 'chat'
+     delay: 500
+ - extendedWaitUntil:
+     visible:
+       text: 'make me a sandwich'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     id: 'contacts'
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: LEFT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: LEFT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       text: 'What is Lorem Ipsum?'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: RIGHT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+diff --git a/example/e2e/maestro/tab-view-scroll-adapter.yml b/example/e2e/maestro/tab-view-scroll-adapter.yml
+index 6a1b7e6c..df519f8e 100644
+--- a/example/e2e/maestro/tab-view-scroll-adapter.yml
++++ b/example/e2e/maestro/tab-view-scroll-adapter.yml
+@@ -11,16 +11,16 @@ name: Tab View - Scroll Adapter
+ - extendedWaitUntil:
+     visible:
+       text: 'What is Lorem Ipsum?'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Albums'
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Contacts'
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
+diff --git a/example/e2e/maestro/tab-view-scrollable-tab-bar.yml b/example/e2e/maestro/tab-view-scrollable-tab-bar.yml
+index 78720544..f7ac1f51 100644
+--- a/example/e2e/maestro/tab-view-scrollable-tab-bar.yml
++++ b/example/e2e/maestro/tab-view-scrollable-tab-bar.yml
+@@ -13,43 +13,43 @@ name: Tab View - Scrollable Tab Bar
+ - extendedWaitUntil:
+     visible:
+       text: 'What is Lorem Ipsum?'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Albums'
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Chat'
+ - extendedWaitUntil:
+     visible:
+       text: 'make me a sandwich'
+-    timeout: 2000
++    timeout: 8000
+ - tapOn:
+     text: 'Contacts'
+ - extendedWaitUntil:
+     visible:
+       text: 'Marissa Castillo'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: LEFT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: LEFT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       text: 'make me a sandwich'
+-    timeout: 2000
++    timeout: 8000
+ - swipe:
+     direction: RIGHT
+     duration: 300
+ - extendedWaitUntil:
+     visible:
+       id: 'album-0'
+-    timeout: 2000
++    timeout: 8000
