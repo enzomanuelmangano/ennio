@@ -11,7 +11,7 @@ import { createContext, runInContext } from 'node:vm';
 import type { MaestroCondition } from '../maestro-parser';
 import { normalizeSelector } from '../maestro-parser';
 
-import { interpolate, type RunContext } from './context';
+import { interpolate, interpolateSelector, type RunContext } from './context';
 import { isVisible } from './visibility';
 
 /** Strip a `${ ... }` wrapper so the inner JS is evaluated (mirrors evalScript). */
@@ -26,14 +26,22 @@ function stripExpressionWrapper(s: string): string {
  * should not run the guarded command).
  */
 export async function evaluateCondition(ctx: RunContext, cond: MaestroCondition): Promise<boolean> {
+  // Each condition resolves `${VAR}` / `${output.x}` first, as Maestro does and as
+  // the commands themselves (assertVisible, extendedWaitUntil, tapOn) already
+  // do. Without it `when: { visible: "${LABEL}" }` or `repeat.while.notVisible`
+  // compared the screen against the literal text "${LABEL}".
   if (cond.platform != null) {
-    if (String(cond.platform).toLowerCase() !== ctx.platform.name) return false;
+    if (interpolate(String(cond.platform), ctx).toLowerCase() !== ctx.platform.name) return false;
   }
   if (cond.visible != null) {
-    if (!(await isVisible(ctx, normalizeSelector(cond.visible)))) return false;
+    if (!(await isVisible(ctx, normalizeSelector(interpolateSelector(cond.visible, ctx))))) {
+      return false;
+    }
   }
   if (cond.notVisible != null) {
-    if (await isVisible(ctx, normalizeSelector(cond.notVisible))) return false;
+    if (await isVisible(ctx, normalizeSelector(interpolateSelector(cond.notVisible, ctx)))) {
+      return false;
+    }
   }
   if (cond.true != null) {
     const expr = stripExpressionWrapper(interpolate(String(cond.true), ctx));

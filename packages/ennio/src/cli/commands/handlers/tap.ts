@@ -132,8 +132,12 @@ export function registerTapHandlers(registry: CommandRegistry): void {
         // double-tap so the gap lands inside RN's double-tap window.
         let nextIsSameTap = false;
         if (nextCmd && typeof nextCmd === 'object' && 'tapOn' in nextCmd) {
+          // Interpolated like `sel`, or a `${VAR}` selector never equals
+          // the resolved one and the double-tap gap is skipped.
           const nextSel = normalizeSelector(
-            (nextCmd as { tapOn: unknown }).tapOn as Parameters<typeof normalizeSelector>[0],
+            interpolateSelector((nextCmd as { tapOn: unknown }).tapOn, ctx) as Parameters<
+              typeof normalizeSelector
+            >[0],
           );
           if (JSON.stringify(nextSel) === tapKey) nextIsSameTap = true;
         }
