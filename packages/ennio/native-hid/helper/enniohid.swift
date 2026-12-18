@@ -173,7 +173,11 @@ func dtuKeyPayload(_ usage: UInt64, _ state: UInt64) -> xpc_object_t {
 /// with a barrier (usage 0 = no key) before reporting ready; retry with backoff.
 func connectDTUHID() -> xpc_connection_t? {
     for attempt in 1...5 {
-        guard let conn = connectGuestService(digitizerService) else { return nil }
+        guard let conn = connectGuestService(digitizerService) else {
+            // A simulator that is still booting has not registered the service yet.
+            if attempt < 5 { sleep(2) }
+            continue
+        }
         xpc_connection_set_event_handler(conn) { ev in
             guard xpc_get_type(ev) == XPC_TYPE_ERROR else { return }
             let d = xpc_dictionary_get_string(ev, XPC_ERROR_KEY_DESCRIPTION).map { String(cString: $0) } ?? "?"
