@@ -28,6 +28,7 @@ import { describeCommand } from '../runner/index';
 import { resolveProfile } from '../settle/profile';
 
 import { CommandRegistry } from './command-registry';
+import { dispatchNested, normalizeBareString } from './nested-dispatch';
 import type { EnnioConnection } from './ennio-connection';
 import type { FlowResult, Reporter } from '../reporters';
 
@@ -110,8 +111,17 @@ export class FlowExecutor {
     const buildDctx = (nextCmd: MaestroCommand | undefined) => ({
       ctx,
       nextCmd,
+      // Nested commands (repeat / retry / runFlow bodies, subflow files) get
+      // the same optional / when / label handling as a top-level step.
       dispatch: (c: MaestroCommand) =>
-        this.registry.dispatch(normalizeBareString(c), buildDctx(undefined)),
+        dispatchNested(c, {
+          ctx,
+          run: (bare) => this.registry.dispatch(bare, buildDctx(undefined)),
+          onOptionalSkip: (bare, err) =>
+            this.reporter.warn?.(
+              `optional ${describeCommand(bare)} skipped: ${err instanceof Error ? err.message : String(err)}`,
+            ),
+        }),
     });
 
     // Where the last tap's target sits now, if it is still exposed (hit-test
@@ -393,8 +403,17 @@ export class FlowExecutor {
     const buildDctx = (nextCmd: MaestroCommand | undefined) => ({
       ctx,
       nextCmd,
+      // Nested commands (repeat / retry / runFlow bodies, subflow files) get
+      // the same optional / when / label handling as a top-level step.
       dispatch: (c: MaestroCommand) =>
-        this.registry.dispatch(normalizeBareString(c), buildDctx(undefined)),
+        dispatchNested(c, {
+          ctx,
+          run: (bare) => this.registry.dispatch(bare, buildDctx(undefined)),
+          onOptionalSkip: (bare, err) =>
+            this.reporter.warn?.(
+              `optional ${describeCommand(bare)} skipped: ${err instanceof Error ? err.message : String(err)}`,
+            ),
+        }),
     });
     for (const rawHookCmd of flow.onFlowComplete) {
       const hookCmd = normalizeBareString(rawHookCmd);
@@ -459,13 +478,6 @@ function withProbeTimeout(cmd: MaestroCommand, ms: number): MaestroCommand | nul
 
 function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
-}
-
-function normalizeBareString(cmd: MaestroCommand | string): MaestroCommand {
-  if (typeof cmd === 'string') {
-    return { [cmd]: true } as unknown as MaestroCommand;
-  }
-  return cmd;
 }
 
 /**
