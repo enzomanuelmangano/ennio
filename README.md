@@ -71,6 +71,12 @@ pipeline as a physical finger — UIKit gesture recognizers, React
 Native's responder system, and RNGH all see a real touch. No external
 daemon.
 
+From CoreSimulator 1155.4 (Xcode 27) the simulator drops legacy Indigo
+input for every runtime, so there `enniohid` sends touches and keys to the
+guest's `dtuhidd` digitizer service over XPC instead (the transport Meta's
+idb uses, MIT). The helper picks the transport from the loaded
+CoreSimulator version; `ENNIO_HID_TRANSPORT=legacy|dtuhid` overrides it.
+
 Three special cases bypass HID — tab-bar taps, native-alert button
 taps, and the iOS back gesture — because driving those through UIKit
 selectors is more deterministic than a gesture.
