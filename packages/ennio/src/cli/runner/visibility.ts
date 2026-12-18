@@ -113,6 +113,19 @@ export async function waitUntilVisible(
   throw new Error(`assertVisible/waitFor timeout: ${JSON.stringify(sel)}`);
 }
 
+/**
+ * Spell out the characters that print like a space (or like nothing) but do
+ * not match one: a no-break space in a label reads as "a b" in the failure
+ * dump while the selector "a b" never matches it. Shown as `\u{a0}` so the
+ * dump says why the wait missed.
+ */
+export function showInvisibleChars(s: string): string {
+  return s.replace(
+    /[\u00a0\u1680\u2000-\u200d\u2028\u2029\u202f\u205f\u2060\u3000\ufeff]/g,
+    (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`,
+  );
+}
+
 async function dumpFailureState(ctx: RunContext, sel: MaestroSelector, op: string): Promise<void> {
   try {
     const probe = sel.id
@@ -133,7 +146,7 @@ async function dumpFailureState(ctx: RunContext, sel: MaestroSelector, op: strin
       if (Array.isArray(views)) {
         process.stderr.write(`[ennio:diag] dump_views count=${views.length}\n`);
         for (const v of views.slice(0, 50)) {
-          process.stderr.write(`[ennio:diag]   ${v}\n`);
+          process.stderr.write(`[ennio:diag]   ${showInvisibleChars(v)}\n`);
         }
       }
     }

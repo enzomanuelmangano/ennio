@@ -204,6 +204,20 @@ describe('isRegexText (current matcher sniff — Phase 1 replaces with matchMode
     expect(isRegexText('item-(1|2|3)')).toBe(true);
   });
 
+  it('treats a dot standing in for one character between words as a regex (Maestro wildcard)', () => {
+    // Maestro flows write `.` for a character that is awkward to type in YAML:
+    // a curly apostrophe ("Don’t allow"), a no-break space ("Wi\u00a0Fi").
+    expect(isRegexText('Don.t allow')).toBe(true);
+    expect(isRegexText('Tap to open.settings')).toBe(true);
+    expect(isRegexText('Item.*count')).toBe(true);
+  });
+
+  it('keeps a sentence-final period or spaced dot literal', () => {
+    expect(isRegexText('Saved.')).toBe(false);
+    expect(isRegexText('Tap to open settings.')).toBe(false);
+    expect(isRegexText('Wait . for it')).toBe(false);
+  });
+
   // The unfixable cases: literal content that happens to contain a
   // metacharacter is mis-detected as a pattern. Documented here as the SNIFF's
   // failure mode — the new matchMode (Phase 1) must let these be matched
